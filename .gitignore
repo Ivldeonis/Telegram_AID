@@ -1,0 +1,7 @@
+*.apk
+*.idsig
+*.keystore
+release-keystore-password.txt
+build-manual/
+app/src/main/jniLibs/
+app/src/main/res/mipmap-*/
