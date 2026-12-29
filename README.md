@@ -72,7 +72,7 @@ INTERNET. Інтерфейс українською, англійською, р�
 Android SDK (build-tools 34, platform android-34), kotlinc, python3
 з Pillow, zip/unzip.
 
-TDLib-бінарники і згенерований `TdApi.java` (4,7 МБ) у репозиторій не покладені. Покладіть `TdApi.java` у `app/src/main/java/org/drinkless/tdlib/` і arm64 `.so`
+TDLib-бінарники в репозиторій не покладені (згенерований `TdApi.java` у репозиторії є). Покладіть arm64 `.so`
 (`libtdjni.so`, `libcryptox.so`, `libsslx.so`) у
 `app/src/main/jniLibs/arm64-v8a/`. Авторська збірка використовує
 бінарники з [EasyTDlib](https://github.com/kcvabeysinghe/EasyTDlib),
