@@ -1,112 +1,146 @@
-# Калькулятор · Telegram AID
+# Calculator · Telegram AID
 
-Робочий калькулятор, усередині якого за кодом входу ховається текстовий
-клієнт Telegram тільки для особистих чатів, із власним наскрізним
-шифруванням поверх Telegram. Неофіційний клієнт, не пов'язаний із Telegram.
+**English** | [Українська](README-uk.md)
 
-Груп, каналів, дзвінків, медіа, стікерів і голосових у програмі немає
-взагалі — тільки текст. Android 9+ (minSdk 28), arm64, єдиний дозвіл —
-INTERNET. Інтерфейс українською, англійською, російською і польською.
+![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84)
+![arm64](https://img.shields.io/badge/arch-arm64-blue)
+![Version 0.4](https://img.shields.io/badge/version-0.4-teal)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
 
-**Документація:**
-- [docs/SECURITY-uk.md](docs/SECURITY-uk.md) — модель загроз: що захищено,
-  що бачить Telegram, як безпечно обмінюватись кодами ключів і чому
-  відбиток не можна звіряти в тому самому чаті.
-- [docs/PROTOCOL-uk.md](docs/PROTOCOL-uk.md) — шифрування по поличках:
-  п'ять шарів, стани чату, правила встановлення сесії без глухих кутів,
-  формати повідомлень.
-- [ROADMAP-uk.md](ROADMAP-uk.md) — дорожня карта і історія рішень.
+A working calculator with a hidden text-only Telegram client for private
+chats inside, protected by its own end-to-end encryption on top of
+Telegram. An unofficial client, not affiliated with Telegram.
 
-## Як це працює
+No groups, channels, calls, media, stickers or voice messages at all —
+text only. Android 9+ (minSdk 28), arm64, the only permission is
+INTERNET. Interface in English, Ukrainian, Russian and Polish.
 
-1. Застосунок відкривається звичайним калькулятором, який чесно рахує.
-2. Перший запуск: `0000=` відкриває налаштування — код входу, код
-   скидання і власні api_id/api_hash (див. нижче).
-3. Код входу + `=` відкриває прихований розділ. Код скидання + `=`
-   мовчки стирає всі локальні дані і повертає свіжий калькулятор.
-   Невірний код просто показує результат обчислення.
-4. Згортання блокує застосунок одразу. Скріншоти в прихованому розділі
-   заборонені, сповіщень немає.
+<p align="center">
+  <img src="docs/screenshots/calculator.svg" width="19%" alt="Calculator">
+  <img src="docs/screenshots/private-chats.svg" width="19%" alt="Private chats">
+  <img src="docs/screenshots/encrypted-chat.svg" width="19%" alt="Encrypted chat">
+  <img src="docs/screenshots/key-verification.svg" width="19%" alt="Key verification">
+  <img src="docs/screenshots/security-proxy.svg" width="19%" alt="Security and proxy">
+</p>
 
-## Шифрування
+*Illustrative renders of the actual screens, not photos from a device.
+Screenshots inside the hidden section are blocked by design.*
 
-- У кожного пристрою своя пара ключів (ECDH P-256). Секретний ключ
-  ніколи не покидає телефон і зберігається зашифрованим ключем від
-  коду входу.
-- Основний код тільки встановлює сесію чату і підтверджує
-  співрозмовника. Повідомлення шифруються сесійними ключами з
-  храповиком (Double Ratchet, як у Signal): кожне повідомлення своїм
-  одноразовим ключем ChaCha20-Poly1305, використані ключі видаляються.
-  Це forward secrecy — компрометація телефона зараз не відкриває ранні
-  повідомлення.
-- Обмін кодами ключів: QR при зустрічі, вручну іншим каналом або
-  службовим повідомленням у чаті. Доки відбиток ключа не звірений поза
-  чатом, відправка заблокована. Відкритим текстом програма не надсилає
-  ніколи.
-- Великий текст до 50 000 символів стискається і ріжеться на частини.
-- Термін дії коду чату або кнопка завершення розмови: зашифровані
-  повідомлення видаляються, код і сесія скидаються.
-- Проксі SOCKS5 / MTProto / HTTP у налаштуваннях, пресет Tor через
-  Orbot; власний VPN (WireGuard) — окремим застосунком, калькулятор
-  VPN-дозвіл не просить.
+**Documentation:**
+- [docs/SECURITY.md](docs/SECURITY.md) — threat model: what is protected,
+  what Telegram still sees, how to exchange key codes safely and why the
+  fingerprint must never be compared in the same chat.
+- [docs/PROTOCOL.md](docs/PROTOCOL.md) — the encryption laid out on
+  shelves: five layers, chat states, deadlock-free session rules,
+  message formats.
+- [ROADMAP-uk.md](ROADMAP-uk.md) — roadmap and decision history
+  (Ukrainian).
 
-Що все одно бачить Telegram — метадані, шифротексти, сесію пристрою —
-чесно описано в [docs/SECURITY-uk.md](docs/SECURITY-uk.md). Маскування
-захищає від випадкового погляду, а не від експертизи.
+## Features
 
-## Власні api_id / api_hash
+- A real, working calculator as the front door
+- Entry code opens the hidden section, a separate wipe code silently
+  erases all local data
+- Private chats only, text only — groups are not even shown
+- Own end-to-end encryption: ChaCha20-Poly1305 with a Double Ratchet
+  (forward secrecy, like Signal)
+- Key exchange by QR in person, manually via another channel, or by a
+  service message in chat; sending stays blocked until the fingerprint
+  is verified out of band
+- Long texts up to 50,000 characters, compressed and split automatically
+- Chat code expiry and a "delete messages and code" button
+- SOCKS5 / MTProto / HTTP proxy, one-tap Tor preset via Orbot
+- Your own api_id/api_hash — no built-in credentials, no tie to the author
+- Auto-lock on minimise, screenshots blocked, no notifications
 
-Вбудованих api-даних у коді немає і прив'язки до автора немає. Кожен
-користувач вводить свої при першому налаштуванні:
+## How it works
 
-1. Зайдіть на https://my.telegram.org і увійдіть за номером телефону.
-2. Розділ **API development tools** → створіть застосунок.
-3. Введіть отримані api_id і api_hash у програмі.
+1. The app opens as an ordinary calculator that honestly calculates.
+2. First run: `0000=` opens setup — entry code, wipe code and your own
+   api_id/api_hash (see below).
+3. Entry code + `=` opens the hidden section. Wipe code + `=` silently
+   erases all local data and returns a fresh calculator. A wrong code
+   just shows the calculation result.
+4. Minimising locks the app immediately. Screenshots in the hidden
+   section are blocked, there are no notifications.
 
-Дані зберігаються тільки на телефоні, зашифрованими. Нікому їх не
-надсилайте і не комітьте в репозиторії.
+## Encryption
 
-## Збірка
+- Every device has its own key pair (ECDH P-256). The secret key never
+  leaves the phone and is stored encrypted with a key derived from the
+  entry code.
+- The identity code only establishes a chat session and authenticates
+  the peer. Messages are encrypted with ratcheting session keys (Double
+  Ratchet, like Signal): every message with its own one-time
+  ChaCha20-Poly1305 key, used keys are deleted. That is forward
+  secrecy — compromising the phone now does not open earlier messages.
+- Key exchange: QR in person, manually via another channel, or a service
+  message in chat. Until the fingerprint is verified out of band,
+  sending is blocked. The app never sends plaintext.
+- Long texts up to 50,000 characters are compressed and split into parts.
+- Chat code expiry or the end-conversation button deletes the encrypted
+  messages and resets the code and session.
+- SOCKS5 / MTProto / HTTP proxy in settings, Tor preset via Orbot; your
+  own VPN (WireGuard) runs as a separate app — the calculator never
+  asks for VPN permission.
 
-Без Gradle: Kotlin + ручна збірка через `build.sh`. Потрібні JDK,
-Android SDK (build-tools 34, platform android-34), kotlinc, python3
-з Pillow, zip/unzip.
+What Telegram still sees — metadata, ciphertexts, the device session —
+is honestly described in [docs/SECURITY.md](docs/SECURITY.md). The
+disguise protects against a casual glance, not against forensics.
 
-TDLib-бінарники в репозиторій не покладені (згенерований `TdApi.java` у репозиторії є). Покладіть arm64 `.so`
-(`libtdjni.so`, `libcryptox.so`, `libsslx.so`) у
-`app/src/main/jniLibs/arm64-v8a/`. Авторська збірка використовує
-бінарники з [EasyTDlib](https://github.com/kcvabeysinghe/EasyTDlib),
-заявлені як зібрані з дерева Telegram X (TDLib 1.8.63); точний коміт
-незалежно не звірено, тому для серйозного використання варто зібрати
-TDLib з офіційного джерела https://github.com/tdlib/td.
+## Your own api_id / api_hash
+
+There are no built-in api credentials in the code and no tie to the
+author. Every user enters their own at first setup:
+
+1. Go to https://my.telegram.org and sign in with your phone number.
+2. Open **API development tools** and create an app.
+3. Enter the api_id and api_hash you get into the app.
+
+They are stored only on the phone, encrypted. Never send them to anyone
+or commit them to a repository.
+
+## Build
+
+No Gradle: Kotlin plus a manual build via `build.sh`. You need a JDK,
+the Android SDK (build-tools 34, platform android-34), kotlinc, python3
+with Pillow, zip/unzip.
+
+TDLib binaries are not in the repository (the generated `TdApi.java`
+is). Put the arm64 `.so` files (`libtdjni.so`, `libcryptox.so`,
+`libsslx.so`) into `app/src/main/jniLibs/arm64-v8a/`. The author's build
+uses binaries from [EasyTDlib](https://github.com/kcvabeysinghe/EasyTDlib),
+stated to be built from the Telegram X tree (TDLib 1.8.63); the exact
+commit has not been independently verified, so for serious use build
+TDLib from the official source at https://github.com/tdlib/td.
 
 ```bash
-./build.sh basic   # «Калькулятор»,  app.calculator.basic
-./build.sh plus    # «Калькулятор+», app.calculator.plus — друга копія
-                   # для другого акаунта на тому самому телефоні
+./build.sh basic   # "Calculator",  app.calculator.basic
+./build.sh plus    # "Calculator+", app.calculator.plus — a second copy
+                   # for a second account on the same phone
 ```
 
-Ключ підпису створюється локально при першій збірці
-(`KEYSTORE_PASSWORD` задає пароль) і в репозиторій не потрапляє.
-Іконки генеруються скриптом `tools/make_icons.py`, якщо їх немає.
+The signing key is created locally on the first build
+(`KEYSTORE_PASSWORD` sets the password) and never enters the repository.
+Icons are generated by `tools/make_icons.py` when missing.
 
-Тести криптографії: `tests/RatchetTest.kt` (JVM) — ChaCha, legacy
-AES-формати, двопартійна симуляція ratchet, forward secrecy, великий
-текст частинами, сценарії глухого кута встановлення сесії.
+Crypto tests: `tests/RatchetTest.kt` (JVM) — ChaCha, legacy AES formats,
+two-party ratchet simulation, forward secrecy, long texts in parts,
+session-establishment deadlock scenarios.
 
-## Стан
+## Status
 
-Версія 0.4: мови, проксі/Tor, власні api-дані. Сесія і зашифроване
-листування між двома акаунтами підтверджені на реальному телефоні.
-Далі за дорожньою картою.
+Version 0.4: interface languages, proxy/Tor, own api credentials.
+Session establishment and encrypted messaging between two accounts are
+confirmed on a real phone. Next steps are in the roadmap.
 
-## Застереження
+## Disclaimer
 
-Це неофіційний клієнт. Жоден застосунок не захищає від співрозмовника
-зі скріншотами, розблокованого телефона в чужих руках або примусу
-назвати код входу. Оцінюйте ризики чесно.
+This is an unofficial client. No app protects you from a peer taking
+screenshots, an unlocked phone in someone else's hands, or being forced
+to reveal the entry code. Judge the risks honestly.
 
-## Ліцензія
+## License
 
-MIT, див. [LICENSE](LICENSE). TDLib і його Java-биндинги поширюються під
-власними ліцензіями їхніх авторів.
+MIT, see [LICENSE](LICENSE). TDLib and its Java bindings are distributed
+under their own authors' licenses.
